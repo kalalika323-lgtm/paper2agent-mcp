@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "paper2agent-lolalign-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Unofficial MCP server wrapper for LoL-align (Foldseek) protein structure alignment, packaged by Paper2Agent"
 readme = "README.md"
 license = { text = "GPL-3.0-only" }

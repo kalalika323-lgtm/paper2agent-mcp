@@ -9,7 +9,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "repository": {
@@ -17,6 +17,6 @@
     "url": "https://github.com/kalalika323-lgtm/paper2agent-mcp"
   },
   "title": "LoL-align (Foldseek) — Paper2Agent MCP",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://paper2agent.top/papers/lolalign/reproduction_trace.html"
 }
