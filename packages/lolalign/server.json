@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "description": "MCP wrapper for LoL-align protein structure alignment via Foldseek. Unofficial packaging by Paper2Agent.",
+  "description": "LoL-align protein structure alignment (Foldseek) as MCP tools. Unofficial Paper2Agent packaging.",
   "name": "top.paper2agent/lolalign",
   "packages": [
     {
