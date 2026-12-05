@@ -1,0 +1,376 @@
+{
+  "schema": "p2m/2",
+  "name": "lolalign-mcp",
+  "version": "0.2.0",
+  "paper": {
+    "title": "LoL-align: sensitive and fast probabilistic protein structure alignment",
+    "doi": "10.1038/s41592-026-03249-w",
+    "pmcid": "PMC13736684",
+    "journal": "Nature Methods",
+    "date": "2026-10-14",
+    "authors": [
+      "Lasse Reifenrath",
+      "Michel van Kempen",
+      "Gyuri Kim",
+      "Soo Hyun Kim",
+      "Mohammadreza Radnezhad",
+      "Cameron L. M. Gilchrist",
+      "Milot Mirdita",
+      "Martin Steinegger",
+      "Johannes Söding"
+    ]
+  },
+  "domain": {
+    "field": "structural bioinformatics",
+    "tasks": [
+      "probabilistic protein structure alignment",
+      "remote homology detection",
+      "multidomain protein alignment",
+      "protein structure database indexing",
+      "structure-based protein clustering"
+    ]
+  },
+  "code": {
+    "repository": "https://github.com/steineggerlab/foldseek",
+    "commit": "4f5c00ccb5590f08a261b9144fd9a5d28a71fa0e",
+    "license": "GPL-3.0",
+    "redistribution": "allowed"
+  },
+  "tools": [
+    {
+      "name": "lolalign_createdb",
+      "summary": "Index PDB/mmCIF (.pdb, .cif, .gz) protein structures into a Foldseek database containing amino-acid sequences, 3Di structural states, and C-alpha coordinates required by LoL-align.",
+      "binding": "foldseek createdb",
+      "inputs": [
+        {
+          "name": "structure_path",
+          "type": "str",
+          "description": "Path to a PDB/mmCIF (.pdb, .cif, .gz) file or directory of structure files."
+        }
+      ],
+      "params": [
+        {
+          "name": "db_name",
+          "type": "str",
+          "default": "structdb",
+          "description": "Output Foldseek database prefix name."
+        },
+        {
+          "name": "chain_name_mode",
+          "type": "int",
+          "default": 0,
+          "description": "Chain naming mode: 0 (auto) or 1 (always append chain ID)."
+        },
+        {
+          "name": "mask_bfactor_threshold",
+          "type": "float",
+          "default": 0.0,
+          "description": "Mask residues with B-factor / AlphaFold pLDDT below this threshold (0-100)."
+        },
+        {
+          "name": "threads",
+          "type": "int",
+          "default": 2,
+          "description": "Number of CPU threads."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "db_path",
+          "format": "foldseek_db",
+          "description": "Primary Foldseek sequence database file."
+        },
+        {
+          "name": "lookup_tsv",
+          "format": "tsv",
+          "description": "Lookup table mapping internal keys to protein chain IDs."
+        },
+        {
+          "name": "ca_db_path",
+          "format": "foldseek_ca_db",
+          "description": "C-alpha coordinate database required for LoL-align."
+        },
+        {
+          "name": "ss_db_path",
+          "format": "foldseek_3di_db",
+          "description": "3Di structural state database."
+        }
+      ]
+    },
+    {
+      "name": "lolalign_easy_search",
+      "summary": "Search query protein structure(s) against a target structure set or Foldseek database using LoL-align probabilistic local distance log-odds alignment (--alignment-type 3).",
+      "binding": "foldseek easy-search --alignment-type 3",
+      "inputs": [
+        {
+          "name": "query_path",
+          "type": "str",
+          "description": "Path to query PDB/mmCIF structure file, directory, or Foldseek createdb prefix."
+        },
+        {
+          "name": "target_path",
+          "type": "str",
+          "description": "Path to target PDB/mmCIF structure file, directory, or Foldseek createdb prefix."
+        }
+      ],
+      "params": [
+        {
+          "name": "multidomain",
+          "type": "int",
+          "default": 1,
+          "description": "1 for multidomain LoL-align mode; 0 for single-domain length-normalized mode calibrated on SCOPe superfamilies."
+        },
+        {
+          "name": "exhaustive_search",
+          "type": "bool",
+          "default": false,
+          "description": "If true, bypass 3Di k-mer prefiltering for exhaustive all-vs-all sensitivity."
+        },
+        {
+          "name": "candidate_seeds",
+          "type": "int",
+          "default": 10,
+          "description": "Number of 7-mer posterior seed anchor candidates evaluated (--candidate-seeds)."
+        },
+        {
+          "name": "refine_seeds",
+          "type": "int",
+          "default": 3,
+          "description": "Number of top-ranked seed anchors iteratively refined via SIMD forward-backward (--refine-seeds)."
+        },
+        {
+          "name": "min_prob",
+          "type": "float",
+          "default": 0.0,
+          "description": "Minimum LoL-align neural-network homology probability filter (0.0-1.0)."
+        },
+        {
+          "name": "min_lol_score",
+          "type": "float",
+          "default": 0.0,
+          "description": "Minimum LoL-score threshold filter."
+        },
+        {
+          "name": "sensitivity",
+          "type": "float",
+          "default": 9.5,
+          "description": "Foldseek 3Di prefilter sensitivity (-s)."
+        },
+        {
+          "name": "max_seqs",
+          "type": "int",
+          "default": 1000,
+          "description": "Maximum prefilter candidates retained per query (--max-seqs)."
+        },
+        {
+          "name": "coverage_threshold",
+          "type": "float",
+          "default": 0.0,
+          "description": "Minimum fraction of aligned residues (-c, 0.0-1.0)."
+        },
+        {
+          "name": "cov_mode",
+          "type": "int",
+          "default": 0,
+          "description": "Coverage mode (0: bidirectional, 1: target, 2: query)."
+        },
+        {
+          "name": "threads",
+          "type": "int",
+          "default": 2,
+          "description": "Number of CPU threads."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "hits_tsv",
+          "format": "tsv",
+          "description": "Ranked LoL-align hits with lol_score, lol_prob, lddt, lddt_precision, lddt_gscore, qtmscore, rmsd, fident, and CIGAR."
+        },
+        {
+          "name": "raw_foldseek_tsv",
+          "format": "tsv",
+          "description": "Raw Foldseek --format-mode 4 tabular output."
+        }
+      ]
+    },
+    {
+      "name": "lolalign_pairwise_align",
+      "summary": "Directly align two protein structure files with the Foldseek `lolalign` module without 3Di prefiltering, returning LoL-score, homology probability, LDDT G-score, residue alignment, and superposed C-alpha PDB.",
+      "binding": "foldseek lolalign + foldseek convertalis",
+      "inputs": [
+        {
+          "name": "query_pdb",
+          "type": "str",
+          "description": "Path to query PDB/mmCIF (.pdb, .cif, .gz) protein structure file."
+        },
+        {
+          "name": "target_pdb",
+          "type": "str",
+          "description": "Path to target PDB/mmCIF (.pdb, .cif, .gz) protein structure file."
+        }
+      ],
+      "params": [
+        {
+          "name": "multidomain",
+          "type": "int",
+          "default": 1,
+          "description": "1 for multidomain mode; 0 for single-domain length-normalized mode (0.65/0.60/0.50 -> 99%/95%/75% SCOPe precision)."
+        },
+        {
+          "name": "candidate_seeds",
+          "type": "int",
+          "default": 10,
+          "description": "Number of candidate 7-mer seed anchors (--candidate-seeds)."
+        },
+        {
+          "name": "refine_seeds",
+          "type": "int",
+          "default": 3,
+          "description": "Number of seed anchors iteratively refined (--refine-seeds)."
+        },
+        {
+          "name": "fwbw_scaled_mode",
+          "type": "int",
+          "default": 1,
+          "description": "SIMD forward-backward kernel mode: 0 (log space), 1 (linear-space block-scaled with double fallback), 2 (scaled fast)."
+        },
+        {
+          "name": "blocklen",
+          "type": "int",
+          "default": 16,
+          "description": "Target block width for SIMD forward-backward (--blocklen)."
+        },
+        {
+          "name": "export_superposed_pdb",
+          "type": "bool",
+          "default": true,
+          "description": "Export 3D C-alpha superposed PDB file via convertalis --format-mode 5."
+        },
+        {
+          "name": "threads",
+          "type": "int",
+          "default": 2,
+          "description": "Number of CPU threads."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "alignment_tsv",
+          "format": "tsv",
+          "description": "Pairwise chain alignment table with LoL-score, P_hom, LDDT G-score, TM-scores, RMSD, CIGAR, and gapped sequences."
+        },
+        {
+          "name": "alignment_json",
+          "format": "json",
+          "description": "Structured JSON report with best alignment details and SCOPe precision calibration tier."
+        },
+        {
+          "name": "superposed_pdb",
+          "format": "pdb",
+          "description": "C-alpha 3D structure of target superposed onto query."
+        }
+      ]
+    },
+    {
+      "name": "lolalign_easy_cluster",
+      "summary": "Cluster protein structure collections into non-redundant homologous families and superfamilies using LoL-align structural alignments (foldseek easy-cluster --alignment-type 3).",
+      "binding": "foldseek easy-cluster --alignment-type 3",
+      "inputs": [
+        {
+          "name": "structures_path",
+          "type": "str",
+          "description": "Directory of PDB/mmCIF (.pdb, .cif, .gz) files, multi-chain structure file, or Foldseek DB prefix."
+        }
+      ],
+      "params": [
+        {
+          "name": "coverage_threshold",
+          "type": "float",
+          "default": 0.5,
+          "description": "Minimum aligned residue coverage fraction (-c, 0.0-1.0)."
+        },
+        {
+          "name": "cov_mode",
+          "type": "int",
+          "default": 0,
+          "description": "Coverage mode (0: bidirectional, 1: target, 2: query)."
+        },
+        {
+          "name": "min_seq_id",
+          "type": "float",
+          "default": 0.0,
+          "description": "Minimum sequence identity threshold (0.0-1.0)."
+        },
+        {
+          "name": "sensitivity",
+          "type": "float",
+          "default": 7.5,
+          "description": "Foldseek 3Di prefilter sensitivity (-s)."
+        },
+        {
+          "name": "cluster_mode",
+          "type": "int",
+          "default": 0,
+          "description": "Clustering mode: 0 (Set-Cover), 1 (Connected-component), 2 (Greedy)."
+        },
+        {
+          "name": "threads",
+          "type": "int",
+          "default": 2,
+          "description": "Number of CPU threads."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cluster_tsv",
+          "format": "tsv",
+          "description": "Two-column TSV mapping cluster representative ID to member chain ID."
+        },
+        {
+          "name": "cluster_summary_tsv",
+          "format": "tsv",
+          "description": "Summary table sorted by cluster size (representative, cluster_size, members)."
+        },
+        {
+          "name": "rep_seq_fasta",
+          "format": "fasta",
+          "description": "FASTA file of cluster representative sequences."
+        },
+        {
+          "name": "all_seqs_fasta",
+          "format": "fasta",
+          "description": "FASTA file of all clustered protein sequences."
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "python": ">=3.10",
+    "gpu_tested": false,
+    "transports": [
+      "stdio",
+      "streamable-http",
+      "cli"
+    ],
+    "install": "install.sh"
+  },
+  "validation": {
+    "pytest": "passed",
+    "tool_tests": {
+      "lolalign_createdb": "passed",
+      "lolalign_easy_search": "passed",
+      "lolalign_pairwise_align": "passed",
+      "lolalign_easy_cluster": "passed"
+    },
+    "date": "2026-11-25",
+    "mcp_selftest": "passed",
+    "relocated_install": "passed",
+    "relocated_selftest": "passed"
+  },
+  "generator": {
+    "name": "p2m-v2",
+    "model": "gemini-4-carbon-high",
+    "compute": "colab2 (CPU only)"
+  }
+}

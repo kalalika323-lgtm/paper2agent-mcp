@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "description": "MCP wrapper for LoL-align protein structure alignment via Foldseek. Unofficial packaging by Paper2Agent.",
+  "name": "top.paper2agent/lolalign",
+  "packages": [
+    {
+      "identifier": "paper2agent-lolalign-mcp",
+      "registryType": "pypi",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.1.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/kalalika323-lgtm/paper2agent-mcp"
+  },
+  "title": "LoL-align (Foldseek) — Paper2Agent MCP",
+  "version": "0.1.0",
+  "websiteUrl": "https://paper2agent.top/papers/lolalign/reproduction_trace.html"
+}

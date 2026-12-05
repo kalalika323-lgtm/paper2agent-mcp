@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "paper2agent-lolalign-mcp"
+version = "0.1.0"
+description = "Unofficial MCP server wrapper for LoL-align (Foldseek) protein structure alignment, packaged by Paper2Agent"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Paper2Agent (packager)" },
+]
+keywords = ["mcp", "model-context-protocol", "foldseek", "protein-structure", "bioinformatics"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "fastmcp>=2.0",
+]
+
+[project.scripts]
+paper2agent-lolalign-mcp = "paper2agent_lolalign_mcp.server:main"
+
+[project.urls]
+Homepage = "https://paper2agent.top/papers/lolalign/reproduction_trace.html"
+Repository = "https://github.com/kalalika323-lgtm/paper2agent-mcp/tree/main/packages/lolalign"
+"Original code (Foldseek)" = "https://github.com/steineggerlab/foldseek"
+"Paper" = "https://doi.org/10.1038/s41592-026-03249-w"
+
+[tool.hatch.build.targets.wheel]
+packages = ["paper2agent_lolalign_mcp"]
